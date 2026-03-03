@@ -1,0 +1,918 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ══════════════ TOAST for notifications ══════════════ -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:11">
+  <div id="toast" class="toast align-items-center text-bg-info border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toast-body"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SECTION: Dashboard ══════════════ -->
+<section id="sec-dashboard" class="app-section">
+  <h3 class="mb-4"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h3>
+
+  <!-- KPI cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card bg-primary bg-opacity-25 border-primary">
+        <div class="card-body text-center">
+          <h6 class="card-subtitle mb-1 text-muted">Devices Found</h6>
+          <h2 id="kpi-devices" class="mb-0">0</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-success bg-opacity-25 border-success">
+        <div class="card-body text-center">
+          <h6 class="card-subtitle mb-1 text-muted">Analyzed</h6>
+          <h2 id="kpi-analyzed" class="mb-0">0</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-warning bg-opacity-25 border-warning">
+        <div class="card-body text-center">
+          <h6 class="card-subtitle mb-1 text-muted">Issues Found</h6>
+          <h2 id="kpi-issues" class="mb-0">0</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-info bg-opacity-25 border-info">
+        <div class="card-body text-center">
+          <h6 class="card-subtitle mb-1 text-muted">DL Model</h6>
+          <h5 id="kpi-dl" class="mb-0">Not Trained</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick action row -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Quick Scan</h5>
+          <p class="card-text text-muted">Enter a MikroTik IP to connect, analyze and report in one step.</p>
+          <div class="input-group">
+            <input type="text" id="quick-ip" class="form-control" placeholder="192.168.88.1" value="192.168.88.1">
+            <input type="text" id="quick-user" class="form-control" placeholder="admin" value="admin" style="max-width:110px">
+            <input type="password" id="quick-pass" class="form-control" placeholder="password" style="max-width:130px">
+            <button class="btn btn-primary" id="btn-quick-scan"><i class="bi bi-play-fill me-1"></i>Go</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Source IP (Routing)</h5>
+          <p class="card-text text-muted">Bind outgoing connections to a specific local IP address.</p>
+          <div class="input-group">
+            <input type="text" id="source-ip" class="form-control" placeholder="e.g. 192.168.88.10">
+            <button class="btn btn-outline-secondary" id="btn-set-source">Set</button>
+          </div>
+          <small class="text-muted mt-1 d-block" id="source-ip-status"></small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent analyses -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-clock-history me-2"></i>Recent Analyses</span>
+      <button class="btn btn-sm btn-outline-primary" id="btn-refresh-dash"><i class="bi bi-arrow-clockwise"></i></button>
+    </div>
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Device IP</th><th>Name</th><th>RouterOS</th><th>Score</th><th>Issues</th><th>Intent</th><th></th></tr></thead>
+        <tbody id="dash-table-body">
+          <tr><td colspan="7" class="text-center text-muted py-4">No devices analyzed yet. Start a Quick Scan above.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SECTION: Scan ══════════════ -->
+<section id="sec-scan" class="app-section d-none">
+  <h3 class="mb-4"><i class="bi bi-search me-2"></i>Network Scan</h3>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <h5>Scan by Subnet</h5>
+          <div class="input-group mb-2">
+            <input type="text" id="scan-subnet" class="form-control" placeholder="192.168.88.0/24">
+            <button class="btn btn-primary" id="btn-scan-subnet"><i class="bi bi-broadcast me-1"></i>Scan</button>
+          </div>
+          <small class="text-muted">Discovers MikroTik devices via ARP + port fingerprinting.</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <h5>Add Specific IP</h5>
+          <div class="input-group mb-2">
+            <input type="text" id="scan-ip" class="form-control" placeholder="192.168.88.1">
+            <button class="btn btn-success" id="btn-scan-ip"><i class="bi bi-plus-lg me-1"></i>Add</button>
+          </div>
+          <small class="text-muted">Skip discovery, directly add a known MikroTik IP.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="scan-progress-box" class="alert alert-info d-none">
+    <div class="d-flex align-items-center">
+      <div class="spinner-border spinner-border-sm me-2"></div>
+      <span id="scan-progress-msg">Scanning...</span>
+    </div>
+    <div class="progress mt-2" style="height:4px"><div id="scan-progress-bar" class="progress-bar" style="width:0"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><i class="bi bi-hdd-network me-2"></i>Discovered Devices</div>
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>IP</th><th>MAC</th><th>Confidence</th><th>Ports</th><th>Methods</th><th>Actions</th></tr></thead>
+        <tbody id="scan-table-body">
+          <tr><td colspan="6" class="text-center text-muted py-3">No devices yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SECTION: Devices ══════════════ -->
+<section id="sec-devices" class="app-section d-none">
+  <h3 class="mb-4"><i class="bi bi-hdd-network me-2"></i>Devices</h3>
+  <div id="devices-list"></div>
+</section>
+
+<!-- ══════════════ SECTION: Analysis ══════════════ -->
+<section id="sec-analysis" class="app-section d-none">
+  <h3 class="mb-4"><i class="bi bi-shield-check me-2"></i>Analysis Results</h3>
+  <div id="analysis-content">
+    <p class="text-muted">Select a device to view its analysis, or run a Quick Scan from the Dashboard.</p>
+  </div>
+</section>
+
+<!-- ══════════════ SECTION: Fixes ══════════════ -->
+<section id="sec-fixes" class="app-section d-none">
+  <h3 class="mb-4"><i class="bi bi-wrench-adjustable me-2"></i>Fix Center</h3>
+
+  <!-- Backup location chooser -->
+  <div class="card mb-4" id="fix-settings-card">
+    <div class="card-header"><i class="bi bi-folder2 me-2"></i>Backup &amp; Log Settings</div>
+    <div class="card-body">
+      <div class="row align-items-end g-3">
+        <div class="col-md-8">
+          <label class="form-label text-muted small">Local backup / log directory</label>
+          <input type="text" class="form-control" id="fix-backup-dir" placeholder="Leave empty for default (output/fixes)">
+          <div class="form-text text-muted">Fix logs and backup references are saved here. The RouterOS backup file itself is stored on the device.</div>
+        </div>
+        <div class="col-md-4 text-end">
+          <button class="btn btn-outline-secondary btn-sm" id="btn-save-backup-dir"><i class="bi bi-check-lg me-1"></i>Save Path</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fix list -->
+  <div id="fixes-content">
+    <p class="text-muted">Fixes will appear after analysis. Select a device to review and apply fixes.</p>
+  </div>
+
+  <!-- Fix result report (hidden until fixes are applied) -->
+  <div id="fix-result-panel" class="d-none mt-4"></div>
+</section>
+
+<!-- ══════════════ SECTION: ML / DL ══════════════ -->
+<section id="sec-ml" class="app-section d-none">
+  <h3 class="mb-4"><i class="bi bi-cpu me-2"></i>ML / Deep Learning Engine</h3>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <h6 class="text-muted">Model Status</h6>
+          <h4 id="ml-status-text" class="text-warning">Not Trained</h4>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <h6 class="text-muted">Training Samples</h6>
+          <h4 id="ml-real-samples">0</h4>
+          <small class="text-muted" id="ml-sample-breakdown"></small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <h6 class="text-muted">Anomaly Threshold</h6>
+          <h4 id="ml-threshold">—</h4>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header">Training Loss Curve</div>
+        <div class="card-body">
+          <canvas id="loss-chart" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body d-flex flex-column justify-content-center">
+          <h5>Model Controls</h5>
+          <p class="text-muted small">Our custom NumPy autoencoder learns normal MikroTik configurations and flags anomalies based on reconstruction error.</p>
+          <button class="btn btn-primary mb-2" id="btn-train-dl"><i class="bi bi-lightning-charge me-1"></i>Train / Retrain Model</button>
+          <div id="train-progress" class="d-none">
+            <div class="spinner-border spinner-border-sm me-1"></div><span id="train-msg">Training...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Training Data Sources ────────────────────────────────── -->
+  <div class="card mb-4">
+    <div class="card-header"><i class="bi bi-database me-2"></i>Training Data — Get More Samples</div>
+    <div class="card-body">
+      <p class="text-muted small mb-3">
+        The autoencoder needs diverse config examples to learn what "normal" looks like.
+        More data = better anomaly detection. Use the sources below to expand the dataset.
+      </p>
+
+      <div class="row g-3 mb-3">
+        <!-- Built-in templates -->
+        <div class="col-md-4">
+          <div class="card h-100" style="border-color: var(--nw-success);">
+            <div class="card-body">
+              <h6><i class="bi bi-box-seam text-success me-1"></i>Built-in Templates</h6>
+              <p class="text-muted small">10 hand-crafted configs: SOHO, ISP CPE, enterprise, VPN hub, WISP, hotspot, CAPsMAN, insecure, default. No network needed.</p>
+              <button class="btn btn-sm btn-outline-success" id="btn-harvest-builtin">
+                <i class="bi bi-download me-1"></i>Import Built-in (instant)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GitHub repos -->
+        <div class="col-md-4">
+          <div class="card h-100" style="border-color: var(--nw-accent);">
+            <div class="card-body">
+              <h6><i class="bi bi-github text-primary me-1"></i>GitHub Repositories</h6>
+              <p class="text-muted small">Fetch real configs from <code>eworm-de/routeros-scripts</code>, <code>floeff/routeros-configuration</code>, <code>KrystianD/mikrotik_configurator</code>.</p>
+              <button class="btn btn-sm btn-outline-primary" id="btn-harvest-repos">
+                <i class="bi bi-cloud-download me-1"></i>Fetch from GitHub
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GitHub search -->
+        <div class="col-md-4">
+          <div class="card h-100" style="border-color: var(--nw-warning);">
+            <div class="card-body">
+              <h6><i class="bi bi-search text-warning me-1"></i>GitHub Code Search</h6>
+              <p class="text-muted small">Search GitHub for <code>.rsc</code> files across all public repos. Requires internet access; optional token for higher rate limits.</p>
+              <button class="btn btn-sm btn-outline-warning" id="btn-harvest-search">
+                <i class="bi bi-search me-1"></i>Search GitHub
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <!-- Manual config paste -->
+        <div class="col-md-6">
+          <div class="card h-100">
+            <div class="card-body">
+              <h6><i class="bi bi-clipboard-plus me-1"></i>Paste Config Export</h6>
+              <p class="text-muted small">Paste a RouterOS <code>/export</code> output from any device.</p>
+              <textarea id="import-config-text" class="form-control mb-2" rows="4"
+                        placeholder="Paste /export output here..." style="font-family:monospace;font-size:0.8rem;"></textarea>
+              <div class="d-flex gap-2">
+                <input type="text" id="import-label" class="form-control form-control-sm" placeholder="Label (e.g. office-router)" style="max-width:200px;">
+                <button class="btn btn-sm btn-outline-info" id="btn-import-config">
+                  <i class="bi bi-plus-circle me-1"></i>Import
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data augmentation -->
+        <div class="col-md-3">
+          <div class="card h-100">
+            <div class="card-body">
+              <h6><i class="bi bi-layers me-1"></i>Data Augmentation</h6>
+              <p class="text-muted small">Generate variants from existing samples with noise injection and feature flipping.</p>
+              <div class="mb-2">
+                <label class="form-label small text-muted mb-0">Multiplier</label>
+                <input type="number" id="augment-multiplier" class="form-control form-control-sm" value="5" min="1" max="20">
+              </div>
+              <button class="btn btn-sm btn-outline-secondary" id="btn-augment">
+                <i class="bi bi-shuffle me-1"></i>Augment
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sample stats -->
+        <div class="col-md-3">
+          <div class="card h-100">
+            <div class="card-body">
+              <h6><i class="bi bi-bar-chart me-1"></i>Sample Summary</h6>
+              <div id="sample-summary" class="small text-muted">
+                <p>Loading...</p>
+              </div>
+              <button class="btn btn-sm btn-outline-secondary" id="btn-refresh-samples">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Harvest result log -->
+      <div id="harvest-result" class="d-none mt-3"></div>
+
+      <!-- GitHub token (optional) -->
+      <div class="mt-2">
+        <details>
+          <summary class="small text-muted" style="cursor:pointer;">
+            <i class="bi bi-key me-1"></i>Optional: GitHub Personal Access Token (increases rate limit)
+          </summary>
+          <div class="mt-2">
+            <input type="password" id="github-token" class="form-control form-control-sm" placeholder="ghp_xxxx..." style="max-width:400px;">
+            <small class="text-muted">Only needed for heavy GitHub harvesting. Not stored on server.</small>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><i class="bi bi-diagram-3 me-2"></i>Autoencoder Architecture — How Anomaly Detection Works</div>
+    <div class="card-body">
+      <p class="text-muted small mb-3">
+        The diagram below shows the neural network that learns what a <strong>"normal"</strong> MikroTik configuration looks like.
+        Data flows left-to-right: the config is <em>compressed</em> down to 8 numbers (the bottleneck), then <em>reconstructed</em>.
+        If the reconstruction is poor, the config is unusual — i.e. potentially misconfigured.
+      </p>
+      <div class="row text-center align-items-start g-0">
+        <!-- Encoder -->
+        <div class="col">
+          <div class="arch-block arch-encoder" title="39 numeric features extracted from the device config (firewall rules, services enabled, NTP, DNS, etc.)">
+            Input<br><small>39 features</small>
+          </div>
+          <div class="arch-label">Config features</div>
+        </div>
+        <div class="col-auto d-flex align-items-center"><i class="bi bi-arrow-right"></i></div>
+        <div class="col">
+          <div class="arch-block arch-encoder" title="First hidden layer compresses 39 features down to 32 neurons using LeakyReLU activation.">
+            Dense 32<br><small>LeakyReLU</small>
+          </div>
+          <div class="arch-label">Compress</div>
+        </div>
+        <div class="col-auto d-flex align-items-center"><i class="bi bi-arrow-right"></i></div>
+        <div class="col">
+          <div class="arch-block arch-encoder" title="Second hidden layer further compresses to 16 neurons.">
+            Dense 16<br><small>LeakyReLU</small>
+          </div>
+          <div class="arch-label">Compress</div>
+        </div>
+        <div class="col-auto d-flex align-items-center"><i class="bi bi-arrow-right"></i></div>
+
+        <!-- Bottleneck -->
+        <div class="col">
+          <div class="arch-block arch-latent" title="The bottleneck: all 39 config features are squeezed into just 8 numbers. This forces the network to learn only the most important patterns. Anomalous configs cannot be compressed well, causing high reconstruction error.">
+            Latent 8<br><small>Bottleneck</small>
+          </div>
+          <div class="arch-label arch-label-accent">Core representation</div>
+        </div>
+
+        <div class="col-auto d-flex align-items-center"><i class="bi bi-arrow-right"></i></div>
+        <!-- Decoder -->
+        <div class="col">
+          <div class="arch-block arch-decoder" title="Decoder begins expanding the 8-number representation back to 16.">
+            Dense 16<br><small>LeakyReLU</small>
+          </div>
+          <div class="arch-label">Expand</div>
+        </div>
+        <div class="col-auto d-flex align-items-center"><i class="bi bi-arrow-right"></i></div>
+        <div class="col">
+          <div class="arch-block arch-decoder" title="Continues expanding to 32.">
+            Dense 32<br><small>LeakyReLU</small>
+          </div>
+          <div class="arch-label">Expand</div>
+        </div>
+        <div class="col-auto d-flex align-items-center"><i class="bi bi-arrow-right"></i></div>
+        <div class="col">
+          <div class="arch-block arch-decoder" title="Final output: reconstructed 39 features. Sigmoid bounds values between 0 and 1.">
+            Output 39<br><small>Sigmoid</small>
+          </div>
+          <div class="arch-label">Reconstructed</div>
+        </div>
+      </div>
+
+      <!-- Phase labels -->
+      <div class="row text-center mt-2 mb-3">
+        <div class="col-5"><span class="badge bg-secondary bg-opacity-50 small">ENCODER — compression</span></div>
+        <div class="col-2"><span class="badge bg-primary bg-opacity-50 small">LATENT</span></div>
+        <div class="col-5"><span class="badge bg-secondary bg-opacity-50 small">DECODER — reconstruction</span></div>
+      </div>
+
+      <!-- Why the bottleneck is highlighted -->
+      <div class="alert alert-info py-2 px-3 small mb-3" style="background:rgba(59,130,246,0.1);border-color:rgba(59,130,246,0.3);">
+        <i class="bi bi-info-circle me-1"></i>
+        <strong>Why is the bottleneck highlighted?</strong> &nbsp;It is the most critical layer. All 39 config features must be squeezed into just 8 numbers.
+        The network learns to keep only the patterns that matter. When a new config <em>cannot</em> be squeezed and reconstructed accurately,
+        the high reconstruction error flags it as anomalous — meaning something in the configuration is unusual and may need attention.
+      </div>
+
+      <p class="text-muted mb-0 small">
+        <strong>Optimizer:</strong> Custom Adam implementation &nbsp;|&nbsp; <strong>Loss:</strong> MSE (Mean Squared Error) &nbsp;|&nbsp; <strong>Framework:</strong> Pure NumPy (no PyTorch / TensorFlow)
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SECTION: Live Monitor ══════════════ -->
+<section id="sec-monitor" class="app-section d-none">
+  <h3 class="mb-4"><i class="bi bi-activity me-2"></i>Live Monitor</h3>
+
+  <!-- Device selector -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row align-items-end g-3">
+        <div class="col-md-5">
+          <label class="form-label text-muted small">Select Device</label>
+          <select id="monitor-device-select" class="form-select">
+            <option value="">— choose a discovered device —</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label text-muted small">Refresh Interval</label>
+          <select id="monitor-interval" class="form-select">
+            <option value="2">2 s</option>
+            <option value="3" selected>3 s</option>
+            <option value="5">5 s</option>
+            <option value="10">10 s</option>
+          </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button class="btn btn-success flex-fill" id="btn-monitor-start"><i class="bi bi-play-fill me-1"></i>Start</button>
+          <button class="btn btn-danger flex-fill" id="btn-monitor-stop" disabled><i class="bi bi-stop-fill me-1"></i>Stop</button>
+        </div>
+      </div>
+      <div id="monitor-status" class="mt-2 small text-muted"></div>
+    </div>
+  </div>
+
+  <!-- Live KPI gauges row -->
+  <div id="monitor-live-panel" class="d-none">
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="card monitor-gauge-card">
+          <div class="card-body text-center">
+            <h6 class="text-muted mb-2"><i class="bi bi-cpu me-1"></i>CPU Load</h6>
+            <div class="gauge-ring" id="gauge-cpu">
+              <svg viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--nw-border)" stroke-width="10"/>
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--nw-accent)" stroke-width="10"
+                        stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke-linecap="round"
+                        transform="rotate(-90 60 60)" id="gauge-cpu-ring"/>
+              </svg>
+              <div class="gauge-text" id="gauge-cpu-text">0%</div>
+            </div>
+            <small class="text-muted" id="gauge-cpu-detail"></small>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card monitor-gauge-card">
+          <div class="card-body text-center">
+            <h6 class="text-muted mb-2"><i class="bi bi-memory me-1"></i>Memory</h6>
+            <div class="gauge-ring" id="gauge-mem">
+              <svg viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--nw-border)" stroke-width="10"/>
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--nw-success)" stroke-width="10"
+                        stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke-linecap="round"
+                        transform="rotate(-90 60 60)" id="gauge-mem-ring"/>
+              </svg>
+              <div class="gauge-text" id="gauge-mem-text">0%</div>
+            </div>
+            <small class="text-muted" id="gauge-mem-detail"></small>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card monitor-gauge-card">
+          <div class="card-body text-center">
+            <h6 class="text-muted mb-2"><i class="bi bi-hdd me-1"></i>Disk</h6>
+            <div class="gauge-ring" id="gauge-hdd">
+              <svg viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--nw-border)" stroke-width="10"/>
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--nw-warning)" stroke-width="10"
+                        stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke-linecap="round"
+                        transform="rotate(-90 60 60)" id="gauge-hdd-ring"/>
+              </svg>
+              <div class="gauge-text" id="gauge-hdd-text">0%</div>
+            </div>
+            <small class="text-muted" id="gauge-hdd-detail"></small>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card monitor-gauge-card">
+          <div class="card-body text-center">
+            <h6 class="text-muted mb-2"><i class="bi bi-diagram-3 me-1"></i>Connections</h6>
+            <h2 class="mb-0" id="gauge-conn-text" style="font-variant-numeric:tabular-nums">0</h2>
+            <small class="text-muted" id="gauge-conn-detail">active connections</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- System info bar -->
+    <div class="card mb-4">
+      <div class="card-body py-2">
+        <div class="row text-center small">
+          <div class="col"><strong>Identity:</strong> <span id="mon-identity">—</span></div>
+          <div class="col"><strong>Version:</strong> <span id="mon-version">—</span></div>
+          <div class="col"><strong>Board:</strong> <span id="mon-board">—</span></div>
+          <div class="col"><strong>Uptime:</strong> <span id="mon-uptime">—</span></div>
+          <div class="col"><strong>Arch:</strong> <span id="mon-arch">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Traffic charts + Interface table -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-7">
+        <div class="card h-100">
+          <div class="card-header"><i class="bi bi-graph-up me-2"></i>Interface Traffic (real-time)</div>
+          <div class="card-body" style="height:280px">
+            <canvas id="chart-traffic"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="card h-100">
+          <div class="card-header"><i class="bi bi-graph-up-arrow me-2"></i>CPU History</div>
+          <div class="card-body" style="height:280px">
+            <canvas id="chart-cpu-history"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interface table -->
+    <div class="card mb-4">
+      <div class="card-header"><i class="bi bi-ethernet me-2"></i>Interfaces</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 small">
+            <thead><tr>
+              <th>Name</th><th>Type</th><th>Status</th>
+              <th class="text-end">TX Rate</th><th class="text-end">RX Rate</th>
+              <th class="text-end">TX Packets/s</th><th class="text-end">RX Packets/s</th>
+              <th class="text-end">Errors</th><th class="text-end">Drops</th>
+            </tr></thead>
+            <tbody id="mon-iface-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DHCP + ARP row -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-people me-2"></i>DHCP Leases</span>
+            <span class="badge bg-primary" id="mon-dhcp-count">0</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive" style="max-height:260px;overflow-y:auto">
+              <table class="table table-hover mb-0 small">
+                <thead><tr><th>IP</th><th>MAC</th><th>Hostname</th><th>Status</th><th>Expires</th></tr></thead>
+                <tbody id="mon-dhcp-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-diagram-2 me-2"></i>ARP Table</span>
+            <span class="badge bg-primary" id="mon-arp-count">0</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive" style="max-height:260px;overflow-y:auto">
+              <table class="table table-hover mb-0 small">
+                <thead><tr><th>IP</th><th>MAC</th><th>Interface</th><th>Flags</th></tr></thead>
+                <tbody id="mon-arp-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wireless clients (hidden if no wireless) -->
+    <div class="card mb-4 d-none" id="mon-wireless-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-wifi me-2"></i>Wireless Clients</span>
+        <span class="badge bg-primary" id="mon-wifi-count">0</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive" style="max-height:260px;overflow-y:auto">
+          <table class="table table-hover mb-0 small">
+            <thead><tr><th>MAC</th><th>Interface</th><th>Signal</th><th>TX Rate</th><th>RX Rate</th><th>Uptime</th><th>Last IP</th></tr></thead>
+            <tbody id="mon-wifi-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Logs -->
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-journal-text me-2"></i>Live Logs</span>
+        <div>
+          <input type="text" class="form-control form-control-sm d-inline-block" style="width:200px" id="mon-log-filter" placeholder="Filter logs...">
+          <button class="btn btn-sm btn-outline-secondary ms-1" id="btn-log-clear"><i class="bi bi-trash"></i></button>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <div id="mon-log-container" class="monitor-log-container">
+          <table class="table table-hover mb-0 small monitor-log-table">
+            <thead><tr><th style="width:140px">Time</th><th style="width:120px">Topics</th><th>Message</th></tr></thead>
+            <tbody id="mon-log-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /monitor-live-panel -->
+</section>
+
+<!-- ══════════════ SECTION: Chat Assistant ══════════════ -->
+<section id="sec-chat" class="app-section d-none">
+  <h3 class="mb-4"><i class="bi bi-chat-dots me-2"></i>Configuration Assistant</h3>
+
+  <!-- Device selector -->
+  <div class="card mb-3">
+    <div class="card-body pb-2">
+      <div class="row align-items-end g-3">
+        <div class="col-md-6">
+          <label class="form-label text-muted small">Target Device</label>
+          <select id="chat-device-select" class="form-select">
+            <option value="">— select a connected device —</option>
+          </select>
+        </div>
+        <div class="col-md-6 text-muted small pt-2">
+          <i class="bi bi-info-circle me-1"></i>
+          Describe what you want to do in natural language, and the assistant will
+          generate the commands for you. Manual-input fixes will show fields to fill.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat conversation area -->
+  <div class="card chat-card">
+    <div class="card-body p-0 d-flex flex-column" style="height:62vh">
+      <!-- Messages -->
+      <div id="chat-messages" class="chat-messages flex-grow-1 p-3">
+        <div class="chat-bubble assistant">
+          <div class="chat-bubble-content">
+            <strong>NetWatch Assistant</strong><br>
+            Hi! I can help configure your MikroTik device. Try:<br>
+            <em>"Describe my device"</em> · <em>"Secure my router"</em> ·
+            <em>"Set up as home router"</em> · <em>"Add IP address"</em> ·
+            <em>"Configure WireGuard VPN"</em> · <em>"Set up DHCP"</em> ·
+            <em>"Fix all issues"</em> · <em>"Help"</em> for full command list
+          </div>
+        </div>
+      </div>
+
+      <!-- Input area -->
+      <div class="chat-input-area border-top p-3">
+        <div class="input-group">
+          <input type="text" id="chat-input" class="form-control"
+                 placeholder="e.g. Secure my router, disable unnecessary services..."
+                 autocomplete="off">
+          <button class="btn btn-primary" id="btn-chat-send" type="button">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SECTION: User Admin (admin only) ══════════════ -->
+<section id="sec-admin" class="app-section d-none">
+  <h3 class="mb-4"><i class="bi bi-people-fill me-2"></i>User Administration</h3>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card bg-primary bg-opacity-25 border-primary">
+        <div class="card-body text-center">
+          <h6 class="card-subtitle mb-1 text-muted">Total Users</h6>
+          <h2 id="admin-kpi-users" class="mb-0">0</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-success bg-opacity-25 border-success">
+        <div class="card-body text-center">
+          <h6 class="card-subtitle mb-1 text-muted">Admins</h6>
+          <h2 id="admin-kpi-admins" class="mb-0">0</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-info bg-opacity-25 border-info">
+        <div class="card-body text-center">
+          <h6 class="card-subtitle mb-1 text-muted">Active</h6>
+          <h2 id="admin-kpi-active" class="mb-0">0</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-warning bg-opacity-25 border-warning">
+        <div class="card-body text-center">
+          <h6 class="card-subtitle mb-1 text-muted">Disabled</h6>
+          <h2 id="admin-kpi-disabled" class="mb-0">0</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create User Card -->
+  <div class="card mb-4">
+    <div class="card-header"><i class="bi bi-person-plus me-2"></i>Create New User</div>
+    <div class="card-body">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-2">
+          <label class="form-label small">Username</label>
+          <input type="text" class="form-control form-control-sm" id="admin-new-user" placeholder="Username">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small">Email</label>
+          <input type="email" class="form-control form-control-sm" id="admin-new-email" placeholder="user@example.com">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small">Full Name</label>
+          <input type="text" class="form-control form-control-sm" id="admin-new-name" placeholder="Full Name">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small">Password</label>
+          <input type="password" class="form-control form-control-sm" id="admin-new-pass" placeholder="Min 6 chars">
+        </div>
+        <div class="col-md-1">
+          <label class="form-label small">Role</label>
+          <select class="form-select form-select-sm" id="admin-new-role">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-sm btn-primary w-100" id="btn-admin-create-user">
+            <i class="bi bi-person-plus me-1"></i>Create
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-table me-2"></i>All Users</span>
+      <button class="btn btn-sm btn-outline-secondary" id="btn-admin-refresh">
+        <i class="bi bi-arrow-clockwise"></i>
+      </button>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Full Name</th>
+              <th>Role</th>
+              <th>Created</th>
+              <th>Last Login</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-users-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ Change Password Modal ══════════════ -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-key me-2"></i>Change Password</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Current Password</label>
+          <input type="password" id="cp-old-pass" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">New Password</label>
+          <input type="password" id="cp-new-pass" class="form-control" minlength="6">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Confirm New Password</label>
+          <input type="password" id="cp-new-pass2" class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-cp-submit">
+          <i class="bi bi-check-lg me-1"></i>Change Password
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ Connect Modal ══════════════ -->
+<div class="modal fade" id="connectModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-key me-2"></i>Connect to Device</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="modal-ip">
+        <p>Connecting to <strong id="modal-ip-display"></strong></p>
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <input type="text" id="modal-user" class="form-control" value="admin">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input type="password" id="modal-pass" class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-modal-connect"><i class="bi bi-link-45deg me-1"></i>Connect & Analyze</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ Device Detail Modal ══════════════ -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="detail-title">Device Analysis</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="detail-body">
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

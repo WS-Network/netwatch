@@ -1,0 +1,85 @@
+# ─── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ─── Virtual Environments ─────────────────────────────────────
+venv/
+env/
+ENV/
+.venv/
+myenv/
+my_env/
+core/myenv/
+core/my_env/
+
+# ─── Secrets & Credentials (NEVER push these) ────────────────
+core/logs/user_credentials.json
+*.pem
+*.key
+*.cert
+*.crt
+.env
+.env.*
+!.env.example
+
+# ─── Database files ──────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ─── Runtime Output (generated at runtime, not source code) ──
+output/analysis/
+output/device_data/
+output/dl_model/
+output/fixes/
+output/models/
+output/reports/
+output/scans/
+output/netwatch_users.db
+data/captures/*.pcap
+scripts/data/captures/*.pcap
+
+# ─── Logs ─────────────────────────────────────────────────────
+logs/wifi_log.csv
+logs/*.log
+logs/.~lock.*
+*.log
+
+# ─── Trained ML Models (large binary files) ──────────────────
+logs/ai_model/*.joblib
+*.npy
+
+# ─── IDE / Editor ────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# ─── OS ──────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ─── Temporary files ─────────────────────────────────────────
+*.tmp
+*.temp
+.cache/
+*.bak
+
+# ─── Keep directory structure (allow .gitkeep files) ─────────
+!.gitkeep
+!*/.gitkeep
+!*/*/.gitkeep

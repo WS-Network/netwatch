@@ -1,0 +1,550 @@
+/* ── NetWatch Dashboard Styles ─────────────────────────────────────── */
+
+:root {
+  --nw-bg:       #0f1117;
+  --nw-sidebar:  #161922;
+  --nw-card:     #1a1e2a;
+  --nw-border:   #2a2e3a;
+  --nw-accent:   #3b82f6;
+  --nw-success:  #22c55e;
+  --nw-warning:  #f59e0b;
+  --nw-danger:   #ef4444;
+  --nw-muted:    #64748b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--nw-bg);
+  display: flex;
+  min-height: 100vh;
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* ── Sidebar ──────────────────────────────────────────────────── */
+
+.sidebar-brand {
+  padding: 8px 0;
+}
+
+.sidebar-logo {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  margin-right: 10px;
+  filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.4));
+}
+
+#sidebar {
+  width: 230px;
+  background: var(--nw-sidebar);
+  border-right: 1px solid var(--nw-border);
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+#sidebar .nav-link {
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 2px;
+  font-size: 0.9rem;
+  transition: background 0.15s;
+}
+
+#sidebar .nav-link:hover {
+  background: rgba(255,255,255,0.06);
+}
+
+#sidebar .nav-link.active {
+  background: var(--nw-accent) !important;
+}
+
+/* ── Main content ─────────────────────────────────────────────── */
+
+#main-content {
+  margin-left: 230px;
+  max-width: 1400px;
+}
+
+/* ── Cards ────────────────────────────────────────────────────── */
+
+.card {
+  background: var(--nw-card);
+  border: 1px solid var(--nw-border);
+  border-radius: 12px;
+}
+
+.card-header {
+  background: transparent;
+  border-bottom: 1px solid var(--nw-border);
+  font-weight: 600;
+}
+
+/* ── Score badge ──────────────────────────────────────────────── */
+
+.score-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #fff;
+}
+
+.score-badge.score-good { background: var(--nw-success); }
+.score-badge.score-warn { background: var(--nw-warning); color: #000; }
+.score-badge.score-bad  { background: var(--nw-danger); }
+
+/* ── Severity chips ───────────────────────────────────────────── */
+
+.sev-critical { color: #fff; background: var(--nw-danger);  padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+.sev-high     { color: #000; background: #fb923c;           padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+.sev-medium   { color: #000; background: var(--nw-warning); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+.sev-low      { color: #fff; background: var(--nw-muted);   padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+
+/* ── Architecture diagram blocks ──────────────────────────────── */
+
+.arch-block {
+  background: var(--nw-bg);
+  border: 1px solid var(--nw-border);
+  border-radius: 8px;
+  padding: 12px 8px;
+  font-size: 0.85rem;
+  cursor: help;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.arch-block:hover {
+  border-color: var(--nw-muted);
+  background: rgba(255,255,255,0.03);
+}
+
+.arch-encoder {
+  border-left: 2px solid var(--nw-success);
+}
+
+.arch-decoder {
+  border-right: 2px solid var(--nw-warning);
+}
+
+.arch-latent {
+  border-color: var(--nw-accent);
+  background: rgba(59,130,246,0.12);
+  box-shadow: 0 0 12px rgba(59,130,246,0.15);
+}
+
+.arch-label {
+  font-size: 0.7rem;
+  color: var(--nw-muted);
+  margin-top: 4px;
+}
+
+.arch-label-accent {
+  color: var(--nw-accent);
+  font-weight: 600;
+}
+
+/* ── Fix result panel ─────────────────────────────────────────── */
+
+.fix-result-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.fix-result-header .status-icon {
+  font-size: 2rem;
+}
+
+.fix-result-header .status-icon.success { color: var(--nw-success); }
+.fix-result-header .status-icon.partial { color: var(--nw-warning); }
+.fix-result-header .status-icon.failed  { color: var(--nw-danger); }
+
+.fix-detail-row {
+  background: var(--nw-bg);
+  border: 1px solid var(--nw-border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+}
+
+.fix-detail-row.fix-ok   { border-left: 3px solid var(--nw-success); }
+.fix-detail-row.fix-fail { border-left: 3px solid var(--nw-danger); }
+
+.cmd-output {
+  background: #0d1117;
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 0.8rem;
+  color: #c9d1d9;
+  white-space: pre-wrap;
+  margin-top: 4px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+/* ── Tables ───────────────────────────────────────────────────── */
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: rgba(255,255,255,0.03);
+  margin-bottom: 0;
+}
+
+.table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--nw-muted);
+  border-bottom-color: var(--nw-border);
+}
+
+.table td {
+  vertical-align: middle;
+  border-bottom-color: var(--nw-border);
+}
+
+/* ── Issue card ───────────────────────────────────────────────── */
+
+.issue-card {
+  background: var(--nw-bg);
+  border: 1px solid var(--nw-border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+}
+
+.issue-card.issue-critical { border-left: 3px solid var(--nw-danger); }
+.issue-card.issue-high     { border-left: 3px solid #fb923c; }
+.issue-card.issue-medium   { border-left: 3px solid var(--nw-warning); }
+.issue-card.issue-low      { border-left: 3px solid var(--nw-muted); }
+
+/* ── Fix command box ──────────────────────────────────────────── */
+
+.fix-cmd {
+  background: #0d1117;
+  border: 1px solid var(--nw-border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 0.82rem;
+  color: #7ee787;
+  white-space: pre-wrap;
+  margin-top: 6px;
+}
+
+/* ── Progress job overlay ─────────────────────────────────────── */
+
+.job-overlay {
+  position: fixed;
+  top: 0; left: 230px; right: 0; bottom: 0;
+  background: rgba(15,17,23,0.85);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.job-card {
+  background: var(--nw-card);
+  border: 1px solid var(--nw-accent);
+  border-radius: 16px;
+  padding: 32px 48px;
+  text-align: center;
+  max-width: 420px;
+}
+
+/* ── DL feature error bars ────────────────────────────────────── */
+
+.feature-bar {
+  height: 20px;
+  border-radius: 4px;
+  background: var(--nw-accent);
+  transition: width 0.4s;
+  min-width: 4px;
+}
+
+.feature-bar.high-error {
+  background: var(--nw-danger);
+}
+
+/* ── Responsive ───────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  #sidebar { width: 60px; }
+  #sidebar .nav-link span,
+  #sidebar .fs-5,
+  #sidebar .small,
+  #sidebar hr { display: none; }
+  #main-content { margin-left: 60px; }
+}
+
+/* ── Utilities ────────────────────────────────────────────────── */
+
+.fade-in {
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.clickable-row { cursor: pointer; }
+.clickable-row:hover { background: rgba(59,130,246,0.08) !important; }
+
+/* ── Live Monitor gauges ──────────────────────────────────────── */
+
+.monitor-gauge-card {
+  transition: border-color 0.3s;
+}
+
+.gauge-ring {
+  position: relative;
+  width: 110px;
+  height: 110px;
+  margin: 0 auto 8px;
+}
+
+.gauge-ring svg {
+  width: 100%;
+  height: 100%;
+}
+
+.gauge-ring circle {
+  transition: stroke-dashoffset 0.6s ease, stroke 0.3s;
+}
+
+.gauge-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Live Monitor log container ───────────────────────────────── */
+
+.monitor-log-container {
+  max-height: 320px;
+  overflow-y: auto;
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 0.8rem;
+  background: #0d1117;
+}
+
+.monitor-log-table td,
+.monitor-log-table th {
+  padding: 3px 8px !important;
+  border-bottom: 1px solid rgba(255,255,255,0.04) !important;
+}
+
+/* ── Live status dot pulse ────────────────────────────────────── */
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+
+#monitor-status .text-success {
+  animation: pulseDot 1.5s ease-in-out infinite;
+}
+
+/* ── User info in sidebar ─────────────────────────────────────── */
+
+#sidebar-user-info .rounded-circle {
+  font-size: 0.85rem;
+}
+
+#sidebar-user-info #btn-logout {
+  font-size: 0.8rem;
+  padding: 4px 8px;
+}
+
+/* ── Admin panel ──────────────────────────────────────────────── */
+
+#sec-admin .badge {
+  font-size: 0.75rem;
+}
+
+#sec-admin .btn-sm {
+  padding: 2px 6px;
+  font-size: 0.8rem;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CHAT ASSISTANT
+   ══════════════════════════════════════════════════════════════════ */
+
+.chat-card {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.chat-messages {
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+/* Bubbles */
+.chat-bubble {
+  display: flex;
+  margin-bottom: 12px;
+}
+
+.chat-bubble.user {
+  justify-content: flex-end;
+}
+
+.chat-bubble.assistant {
+  justify-content: flex-start;
+}
+
+.chat-bubble-content {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  word-wrap: break-word;
+}
+
+.chat-bubble.user .chat-bubble-content {
+  background: var(--bs-primary);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-bubble.assistant .chat-bubble-content {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom-left-radius: 4px;
+}
+
+/* Input area */
+.chat-input-area {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.chat-input-area .form-control {
+  border-radius: 20px 0 0 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.chat-input-area .form-control:focus {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+  border-color: var(--bs-primary);
+}
+
+.chat-input-area .btn-primary {
+  border-radius: 0 20px 20px 0;
+  padding: 0 18px;
+}
+
+/* Action items inside assistant bubbles */
+.chat-action-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.chat-action-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.chat-action-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.chat-form-fields .form-control-sm,
+.chat-form-fields .form-select-sm {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+  max-width: 350px;
+}
+
+/* Typing indicator */
+.chat-typing {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+}
+
+.chat-typing span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bs-secondary);
+  animation: chatTyping 1.2s ease-in-out infinite;
+}
+
+.chat-typing span:nth-child(2) { animation-delay: 0.2s; }
+.chat-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes chatTyping {
+  0%, 60%, 100% { opacity: 0.3; transform: scale(0.8); }
+  30% { opacity: 1; transform: scale(1.1); }
+}
+
+/* Fix result inside chat */
+.chat-result {
+  padding: 6px 0;
+}
+
+.chat-fix-result {
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.chat-fix-result:last-child {
+  border-bottom: none;
+}
+
+/* Setup profile card grid */
+.chat-profiles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.chat-profile-card {
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: border-color 0.2s;
+}
+
+.chat-profile-card:hover {
+  border-color: var(--bs-info);
+}
+
+.chat-profile-name {
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--bs-info);
+}
+
+.chat-profile-desc {
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
